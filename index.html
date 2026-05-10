@@ -697,21 +697,42 @@ const WISHES=[
   "Today is YOUR day — celebrate! 🎂",
   "You're pure gold ✦"
 ];
-function startWishes(){
-  const stream=document.getElementById('wish-stream'); let idx=0;
-  function showWish(){
-    const el=document.createElement('div'); el.className='wish-bubble';
-    el.textContent=WISHES[idx%WISHES.length]; idx++;
-    stream.appendChild(el);
-    const streamW=stream.offsetWidth, startX=streamW+20, endX=-(el.offsetWidth||300)-20;
-    gsap.fromTo(el,{x:startX,opacity:0},
-      {x:endX,opacity:1,duration:8+Math.random()*4,ease:'none',
-       onStart:()=>gsap.to(el,{opacity:1,duration:.4}),
-       onComplete:()=>{el.remove();showWish();}});
-  }
-  showWish(); setTimeout(showWish,3500); setTimeout(showWish,6500);
-}
+function startWishes() {
+  const stream = document.getElementById('wish-stream');
+  let idx = 0;
+  const CONSTANT_SPEED = 10; // Every wish takes exactly 10 seconds to cross
 
+  function showWish() {
+    const el = document.createElement('div');
+    el.className = 'wish-bubble';
+    el.textContent = WISHES[idx % WISHES.length];
+    idx++;
+    stream.appendChild(el);
+
+    const streamW = stream.offsetWidth;
+    const startX = streamW + 50; // Start slightly off-screen
+    const endX = -300; // Adjust based on your bubble width
+
+    // Use GSAP for the perfect linear move
+    gsap.fromTo(el, 
+      { x: startX, opacity: 1 }, // Keep opacity 1 so it doesn't flicker
+      { 
+        x: endX, 
+        duration: CONSTANT_SPEED, 
+        ease: 'none', // 'none' is key for same speed!
+        onComplete: () => {
+          el.remove();
+        }
+      }
+    );
+  }
+  // Initial trigger
+  showWish();
+
+  // This creates the "train" effect
+  // Every 3 seconds, a new wish enters the screen
+  setInterval(showWish, 3500); 
+}
 /* MUSIC + VISUALIZER */
 const vizContainer=document.getElementById('visualizer');
 const BAR_COUNT=18; let vizBars=[],vizAnimId,isPlaying=false;
